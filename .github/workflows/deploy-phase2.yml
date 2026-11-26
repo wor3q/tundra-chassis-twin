@@ -27,7 +27,7 @@ jobs:
 
       - name: Extract both versions
         run: |
-          mkdir extracted1 extracted2 site/phase2
+          mkdir -p extracted1 extracted2 site/phase2
 
           unzip -q tundra-chassis-twin-phase1.zip -d extracted1
           unzip -q tundra-chassis-twin-phase2.zip -d extracted2
