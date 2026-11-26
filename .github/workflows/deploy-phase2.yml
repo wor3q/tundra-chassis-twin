@@ -1,0 +1,59 @@
+name: Deploy Phase 2 Preview
+
+on:
+  push:
+    branches: ["phase-2"]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: github-pages
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Extract both versions
+        run: |
+          mkdir extracted1 extracted2 site/phase2
+
+          unzip -q tundra-chassis-twin-phase1.zip -d extracted1
+          unzip -q tundra-chassis-twin-phase2.zip -d extracted2
+
+          INDEX1=$(find extracted1 -type f -name index.html | head -n 1)
+          INDEX2=$(find extracted2 -type f -name index.html | head -n 1)
+
+          test -n "$INDEX1"
+          test -n "$INDEX2"
+
+          cp -a "$(dirname "$INDEX1")"/. site/
+          cp -a "$(dirname "$INDEX2")"/. site/phase2/
+
+          test -f site/index.html
+          test -f site/phase2/index.html
+
+      - name: Configure Pages
+        uses: actions/configure-pages@v5
+        with:
+          enablement: true
+
+      - name: Upload site
+        uses: actions/upload-pages-artifact@v3
+        with:
+          path: site
+
+      - name: Deploy
+        id: deployment
+        uses: actions/deploy-pages@v4
